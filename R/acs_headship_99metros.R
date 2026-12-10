@@ -48,10 +48,10 @@ YEARS <- c(2011:2019, 2021:2024)  # 2020 excluded, same as the household-size pu
 
 OUTPUT_XLSX <- file.path(OUTPUT_DIR, "metro_headship_rate_99metros.xlsx")
 
-USE_API <- TRUE
+USE_API <- FALSE
 EXTRACT_DESCRIPTION <- "Recent immigrant headship rate, 99 metros, 2011-2024"
 
-DDI_PATH  <- "your_extract.xml"
+DDI_PATH  <- "ipums_extracts/usa_00098.xml"
 DATA_PATH <- NULL
 
 ## ---------------------------------------------------------------------
@@ -149,6 +149,13 @@ if (nrow(no_coverage) > 0) {
   warning(nrow(no_coverage), " metro(s) have zero rows in the extract at all. See `no_coverage`.")
   print(no_coverage %>% select(metro, metrocode))
 }
+
+## Narrow to recent immigrants once, up front. compute_headship() and
+## compute_headship_state() apply these same two filters, so results are
+## unchanged -- this just stops ~2,400 passes over the full extract.
+raw <- raw %>%
+  mutate(across(c(year, met2023, statefip, relate, yrsusa1, yrimmig), haven::zap_labels)) %>%
+  filter(yrimmig > 0, yrsusa1 %in% c(0, 1))
 
 ## ---------------------------------------------------------------------
 ## 5. CORE FUNCTION -- headship rate, one metro x one year
