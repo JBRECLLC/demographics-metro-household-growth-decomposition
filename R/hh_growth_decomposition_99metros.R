@@ -189,8 +189,7 @@ resolve_metro_fips <- function(metrocode) {
   if (metrocode %in% crosswalk$mdivision) {
     crosswalk %>% filter(mdivision == metrocode) %>% pull(fips)
   } else if (metrocode %in% crosswalk$jbrec_special) {
-    msas <- crosswalk %>% filter(jbrec_special == metrocode) %>% pull(msa) %>% unique()
-    crosswalk %>% filter(msa %in% msas) %>% pull(fips)
+    crosswalk %>% filter(jbrec_special == metrocode) %>% pull(fips)
   } else {
     crosswalk %>% filter(msa == metrocode) %>% pull(fips)
   }
